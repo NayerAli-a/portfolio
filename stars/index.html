@@ -43,7 +43,7 @@ h2{font-size:20px;margin-bottom:4px}
 .st button.on svg{fill:var(--gold);stroke:var(--gold2)}
 .msg{min-height:24px;font-weight:700;color:var(--bad);margin:6px 0 0}
 .send{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--plum);color:#fff;font:800 20px Cairo,sans-serif;cursor:pointer}
-.send:disabled{opacity:.45;cursor:not-allowed}
+.send{opacity:.6}.send.ready{opacity:1}.send:disabled{opacity:.45;cursor:not-allowed}
 .done{text-align:center;padding:30px 18px}
 .done .big{font:800 34px Cairo,sans-serif;color:var(--plum)}
 .wa{display:inline-block;margin-top:14px;background:#1f9d55;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px}
@@ -71,7 +71,7 @@ footer{text-align:center;color:var(--mute);font-size:15px;line-height:1.9;paddin
       <div id="subs"></div>
       <p class="msg" id="msg"></p>
     </div>
-    <button class="send" id="send" type="submit" disabled>إرسال محفظتي ⭐</button>
+    <button class="send" id="send" type="submit">إرسال محفظتي ⭐</button>
   </form>
   <section class="card done" id="done" hidden>
     <div class="big">تم بنجاح 🌟</div>
@@ -106,7 +106,7 @@ function render(){
   $("cnt").textContent=AR(t);
   $("left").textContent=t===MAX?"اكتملت محفظتك ✓":`متبقٍ ${AR(MAX-t)} ${MAX-t===1?"نجمة":"نجوم"}`;
   document.querySelectorAll(".st button").forEach(b=>{const i=+b.dataset.i,k=+b.dataset.k;b.classList.toggle("on",val[i]>=k);b.setAttribute("aria-pressed",val[i]>=k)});
-  $("send").disabled=!(t===MAX&&nameOk()&&$("gr").value);
+  $("send").classList.toggle("ready",t===MAX&&nameOk()&&!!$("gr").value);
 }
 function warn(m){$("msg").textContent=m;const w=$("wallet");w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake")}
 $("subs").addEventListener("click",e=>{
@@ -128,8 +128,9 @@ function showDone(r,note,wa){
 try{const old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&old.stars)showDone(old,"تم إرسال محفظتك ولا يمكن تعديلها. للتعديل تواصل مع المعلمة.",!FORM.id)}catch(e){}
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();
-  if(total()!==MAX){warn("يجب أن يكون مجموع النجوم ٥ بالضبط.");return}
-  if(!nameOk()){$("msg").textContent="اكتب اسمك الثلاثي كاملًا.";return}
+  if(!nameOk()){$("msg").textContent="اكتب اسمك الثلاثي كاملًا (الاسم واسم الأب واسم الجد).";$("nm").focus();return}
+  if(!$("gr").value){$("msg").textContent="اختر الصف والفصل.";$("gr").focus();return}
+  if(total()!==MAX){warn(`يجب أن يكون مجموع النجوم ٥ بالضبط، اخترت ${AR(total())} فقط.`);return}
   const r={name:$("nm").value.trim(),grade:$("gr").value,stars:val.slice()};
   $("send").disabled=true;$("send").textContent="جاري الإرسال…";
   let sent=false;
